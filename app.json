@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Kanji",
+    "slug": "kanji",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "kanji",
+    "android": {
+      "package": "com.kchorst.kanji"
+    },
+    "ios": {
+      "bundleIdentifier": "com.kchorst.kanji"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "unstable_settings": {
+      "expo-router": {
+        "ignore": [
+          "**/*.test.ts",
+          "**/*.test.tsx",
+          "**/*.spec.ts",
+          "**/*.spec.tsx",
+          "**/_data/**"
+        ]
+      }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "34231699-3a11-435f-9453-1d198a0cd419"
+      }
+    }
+  }
+}
