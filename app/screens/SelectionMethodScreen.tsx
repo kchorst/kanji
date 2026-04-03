@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+import { useRouter } from 'expo-router';
 
 // Define the RootStackParamList for type-safe navigation
 type RootStackParamList = {
@@ -12,40 +11,60 @@ type RootStackParamList = {
   "screens/GroupSelectionScreen": undefined; // Use full path name
   "screens/KanjiDisplayScreen": { kanjiId?: number };
   "screens/usageListScreen": { kanjiId: number }; // Match the corrected route name in _layout.tsx
+  "screens/SurvivalModeScreen": undefined;
+  "screens/DailyTermsCategoryScreen": undefined;
 };
 
-type SelectionMethodScreenNavigationProp = StackNavigationProp<RootStackParamList, 'SelectionMethod'>;
-
 const SelectionMethodScreen: React.FC = () => {
-  const navigation = useNavigation<SelectionMethodScreenNavigationProp>();
+  const router = useRouter();
 
   console.log('SelectionMethodScreen: Component mounted or re-rendered.');
 
   const handleBrowseByFields = () => {
     console.log('SelectionMethodScreen: "Browse by Fields" button pressed.');
-    // Navigate using the full file system path as defined in _layout.tsx
-    navigation.navigate('screens/FieldSelectionScreen');
+    router.push('/screens/FieldSelectionScreen');
   };
 
   const handleBrowseByGroups = () => {
-    console.log('SelectionMethodScreen: "Browse by Groups" button pressed.');
-    // Navigate using the full file system path as defined in _layout.tsx
-    navigation.navigate('screens/GroupSelectionScreen');
+    console.log('SelectionMethodScreen: "Browse by Sets" button pressed.');
+    router.push('/screens/GroupSelectionScreen');
+  };
+
+  const handleSurvivalMode = () => {
+    console.log('SelectionMethodScreen: "Common Kanji" button pressed.');
+    router.push('/screens/SurvivalModeScreen');
+  };
+
+  const handleDailyTerms = () => {
+    console.log('SelectionMethodScreen: "Daily Terms" button pressed.');
+    router.push('/screens/DailyTermsCategoryScreen');
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <View style={styles.content}>
         <Text style={styles.headerText}>Choose a Browse Method</Text>
 
-        <TouchableOpacity style={styles.button} onPress={handleBrowseByFields}>
+        <TouchableOpacity style={[styles.button, styles.fieldsButton]} onPress={handleBrowseByFields}>
           <Text style={styles.buttonText}>Browse by Fields</Text>
         </TouchableOpacity>
+        <Text style={styles.buttonDescription}>Radical · Stroke Count · Type/JLPT</Text>
 
-        <TouchableOpacity style={styles.button} onPress={handleBrowseByGroups}>
-          <Text style={styles.buttonText}>Browse by Groups</Text>
+        <TouchableOpacity style={[styles.button, styles.groupsButton]} onPress={handleBrowseByGroups}>
+          <Text style={styles.buttonText}>Browse by Sets</Text>
         </TouchableOpacity>
+        <Text style={styles.buttonDescription}>Fixed sets of 20 kanji (Set 1, Set 2, ...)</Text>
+
+        <TouchableOpacity style={[styles.button, styles.survivalButton]} onPress={handleSurvivalMode}>
+          <Text style={styles.buttonText}>Common Kanji</Text>
+        </TouchableOpacity>
+        <Text style={styles.buttonDescription}>Daily-life signs, menus, and public places</Text>
+
+        <TouchableOpacity style={[styles.button, styles.dailyTermsButton]} onPress={handleDailyTerms}>
+          <Text style={styles.buttonText}>Daily Terms</Text>
+        </TouchableOpacity>
+        <Text style={styles.buttonDescription}>Izakaya + ramen phrases (quick recognition)</Text>
       </View>
     </SafeAreaView>
   );
@@ -54,7 +73,7 @@ const SelectionMethodScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#000000',
     paddingTop: StatusBar.currentHeight || 0,
     justifyContent: 'center',
     alignItems: 'center',
@@ -64,39 +83,51 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#ffffff',
     marginBottom: 30,
     textAlign: 'center',
   },
   button: {
-    backgroundColor: '#28a745',
     paddingVertical: 15,
     paddingHorizontal: 25,
     borderRadius: 10,
-    marginVertical: 10,
+    marginTop: 10,
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    borderWidth: 0,
+  },
+  fieldsButton: {
+    backgroundColor: '#ff00ff',
+  },
+  groupsButton: {
+    backgroundColor: '#00ffff',
+  },
+  survivalButton: {
+    backgroundColor: '#ffff00',
+  },
+  dailyTermsButton: {
+    backgroundColor: '#4169E1',
   },
   buttonText: {
-    color: '#ffffff',
+    color: '#000000',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  buttonDescription: {
+    width: '100%',
+    marginTop: 6,
+    marginBottom: 14,
+    color: '#ffffff',
+    fontSize: 13,
+    textAlign: 'center',
   },
 });
 

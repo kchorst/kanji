@@ -36,25 +36,28 @@ const FieldSelectionScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <Text style={styles.headerText}>Browse Kanji by Field</Text>
 
           {/* Updated onPress to navigate to the dedicated filter screen */}
-          <TouchableOpacity style={styles.button} onPress={() => handleSelectField('radical')}>
+          <TouchableOpacity style={[styles.button, styles.radicalButton]} onPress={() => handleSelectField('radical')}>
             <Text style={styles.buttonText}>By Radical</Text>
           </TouchableOpacity>
+          <Text style={styles.buttonDescription}>Pick a component to narrow down kanji quickly</Text>
 
           {/* Updated onPress to navigate to the dedicated filter screen */}
-          <TouchableOpacity style={styles.button} onPress={() => handleSelectField('strokeCount')}>
+          <TouchableOpacity style={[styles.button, styles.strokeButton]} onPress={() => handleSelectField('strokeCount')}>
             <Text style={styles.buttonText}>By Stroke Count</Text>
           </TouchableOpacity>
+          <Text style={styles.buttonDescription}>Study easy-first (fewer strokes) or challenge yourself</Text>
 
           {/* Updated onPress to navigate to the dedicated filter screen */}
-          <TouchableOpacity style={styles.button} onPress={() => handleSelectField('type')}>
+          <TouchableOpacity style={[styles.button, styles.typeButton]} onPress={() => handleSelectField('type')}>
             <Text style={styles.buttonText}>By Type</Text>
           </TouchableOpacity>
+          <Text style={styles.buttonDescription}>Filter by JLPT level (N5–N1) or kanji type</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -64,7 +67,7 @@ const FieldSelectionScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#000000',
     paddingTop: StatusBar.currentHeight || 0,
   },
   scrollContent: {
@@ -78,39 +81,48 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#ffffff',
     marginBottom: 30,
     textAlign: 'center',
   },
   button: {
-    backgroundColor: '#17a2b8',
     paddingVertical: 15,
     paddingHorizontal: 25,
     borderRadius: 10,
-    marginVertical: 10,
+    marginTop: 10,
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    borderWidth: 0,
+  },
+  radicalButton: {
+    backgroundColor: '#ff00ff',
+  },
+  strokeButton: {
+    backgroundColor: '#00ffff',
+  },
+  typeButton: {
+    backgroundColor: '#ffff00',
   },
   buttonText: {
-    color: '#ffffff',
+    color: '#000000',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  buttonDescription: {
+    width: '100%',
+    marginTop: 6,
+    marginBottom: 14,
+    color: '#ffffff',
+    fontSize: 13,
+    textAlign: 'center',
   },
 });
 

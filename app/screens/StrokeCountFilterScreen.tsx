@@ -33,10 +33,10 @@ const StrokeCountFilterScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          <Text style={styles.headerText}>Filter by Stroke Count</Text>
+          <Text style={styles.headerText}>Stroke Count</Text>
           {strokeCountRanges.map((range, index) => (
             <TouchableOpacity
               key={index}
@@ -55,7 +55,7 @@ const StrokeCountFilterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#000000',
     paddingTop: StatusBar.currentHeight || 0,
   },
   scrollContent: {
@@ -69,37 +69,30 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#ffffff',
     marginBottom: 30,
     textAlign: 'center',
   },
   button: {
-    backgroundColor: '#17a2b8',
+    backgroundColor: '#00ffff',
     paddingVertical: 15,
     paddingHorizontal: 25,
     borderRadius: 10,
-    marginVertical: 10,
+    marginVertical: 8,
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    borderWidth: 0,
   },
   buttonText: {
-    color: '#ffffff',
+    color: '#000000',
     fontSize: 18,
     fontWeight: 'bold',
   },

@@ -34,10 +34,10 @@ const RadicalFilterScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          <Text style={styles.headerText}>Filter by Radical</Text>
+          <Text style={styles.headerText}>By Radical</Text>
           <View style={styles.radicalsContainer}>
             {uniqueRadicals.map((radical, index) => (
               <TouchableOpacity
@@ -58,7 +58,7 @@ const RadicalFilterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#000000',
     paddingTop: StatusBar.currentHeight || 0,
   },
   scrollContent: {
@@ -70,18 +70,15 @@ const styles = StyleSheet.create({
     width: '95%', // Allow more width for buttons
     maxWidth: 600,
     padding: 15,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#ffffff',
     marginBottom: 15,
     textAlign: 'center',
   },
@@ -91,21 +88,17 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start', // Align buttons to the start and wrap
   },
   radicalButton: {
-    backgroundColor: '#17a2b8',
+    backgroundColor: '#ff00ff',
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 8,
     marginVertical: 5,
     marginHorizontal: 5,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
+    borderWidth: 0,
   },
   radicalButtonText: {
-    color: '#ffffff',
+    color: '#000000',
     fontSize: 16,
     fontWeight: 'bold',
   },

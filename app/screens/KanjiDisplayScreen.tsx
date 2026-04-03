@@ -3,11 +3,12 @@
 // This version updates filtering logic to support stroke count ranges AND sort by stroke count.
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 // IMPORTANT: Adjust these paths if your _data folder is NOT directly in the project root.
 import { kanjiList } from '../../_data/kanjiData';
 import { kanjiUsageList } from '../../_data/usageData';
+import { dailyTerms } from '../../_data/dailyTerms';
 
 // Define the Kanji type as per your provided _data/kanjiData.ts structure
 interface Kanji {
@@ -77,6 +78,9 @@ const KanjiDisplayScreen: React.FC = () => {
                 case 'type': // This case now handles both 'type' property and 'jlptLevel'
                     newFilteredList = kanjiList.filter(k => k.type === memoizedParams.filterValue || k.jlptLevel === memoizedParams.filterValue);
                     break;
+                case 'category':
+                    newFilteredList = kanjiList.filter(k => k.categories && k.categories.includes(memoizedParams.filterValue as any));
+                    break;
                 default:
                     newFilteredList = kanjiList;
                     console.warn(`KanjiDisplayScreen: Unknown filterType: ${memoizedParams.filterType}. Displaying all kanji.`);
@@ -143,16 +147,22 @@ const KanjiDisplayScreen: React.FC = () => {
         );
     }
 
+    const currentUsage = kanjiUsageList.find(item => item.kanjiId === currentKanji.id);
+    const hasUsageExamples = (currentUsage?.usageExamples?.length ?? 0) > 0;
+
+    const hasMenuExamples = dailyTerms.some(t => t.term.includes(currentKanji.symbol));
+    const hasMoreExamples = hasUsageExamples || hasMenuExamples;
+
     const handleUsageList = () => {
-        const hasUsageExamples = kanjiUsageList.some(item => item.kanjiId === currentKanji.id);
-        if (hasUsageExamples) {
-            router.push({
-                pathname: "/screens/UsageListScreen",
-                params: { kanjiId: currentKanji.id.toString() }
-            });
-        } else {
-            alert('No usage examples found for this Kanji.');
+        if (!hasMoreExamples) {
+            alert('No examples found for this Kanji.');
+            return;
         }
+
+        router.push({
+            pathname: "/screens/UsageListScreen",
+            params: { kanjiId: currentKanji.id.toString() }
+        });
     };
 
     const handleNextKanji = () => {
@@ -172,129 +182,186 @@ const KanjiDisplayScreen: React.FC = () => {
     };
 
     return (
-        <ScrollView style={styles.container}>
-            {/* Display Kanji symbol */}
-            {currentKanji.symbol ? <Text style={styles.kanjiText}>{currentKanji.symbol}</Text> : null}
+        <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="light-content" />
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+                {currentKanji.symbol ? <Text style={styles.kanjiText}>{currentKanji.symbol}</Text> : null}
 
-            {/* Display Primary Reading (Romaji) below Kanji symbol */}
-            {currentKanji.mainReadingRomaji ? <Text style={styles.primaryReadingText}>[{currentKanji.mainReadingRomaji}]</Text> : null}
+                {currentKanji.mainReadingRomaji ? (
+                    <Text style={styles.primaryReadingText}>[{currentKanji.mainReadingRomaji}]</Text>
+                ) : null}
 
-            {/* Display Meaning (centered, no "Meaning:" prefix) */}
-            {currentKanji.englishTranslation && currentKanji.englishTranslation.length > 0 ? (
-                <Text style={styles.centeredMeaningText}>{currentKanji.englishTranslation.join(', ')}</Text>
-            ) : null}
+                {currentKanji.englishTranslation && currentKanji.englishTranslation.length > 0 ? (
+                    <Text style={styles.centeredMeaningText}>{currentKanji.englishTranslation.join(', ')}</Text>
+                ) : null}
 
-            {/* Display other details */}
-            {currentKanji.radical ? <Text style={styles.detailText}>Radical: {currentKanji.radical}</Text> : null}
-            {currentKanji.strokeCount !== undefined ? <Text style={styles.detailText}>Stroke Count: {currentKanji.strokeCount}</Text> : null}
-            {currentKanji.type ? <Text style={styles.detailText}>Kanji Type: {currentKanji.type}</Text> : null}
-            {currentKanji.jlptLevel ? <Text style={styles.detailText}>JLPT: {currentKanji.jlptLevel}</Text> : null}
+                {currentKanji.radical ? <Text style={styles.detailText}>Radical: {currentKanji.radical}</Text> : null}
+                {currentKanji.strokeCount !== undefined ? (
+                    <Text style={styles.detailText}>Stroke Count: {currentKanji.strokeCount}</Text>
+                ) : null}
+                {currentKanji.type ? <Text style={styles.detailText}>Kanji Type: {currentKanji.type}</Text> : null}
+                {currentKanji.jlptLevel ? <Text style={styles.detailText}>JLPT: {currentKanji.jlptLevel}</Text> : null}
 
-            {/* Display Readings (Kun-yomi and On-yomi) just above buttons */}
-            {currentKanji.kunyomi && currentKanji.kunyomi.length > 0 ? <Text style={styles.smallReadingText}>Kun-yomi: {currentKanji.kunyomi.join(', ')}</Text> : null}
-            {currentKanji.onyomi && currentKanji.onyomi.length > 0 ? <Text style={styles.smallReadingText}>On-yomi: {currentKanji.onyomi.join(', ')}</Text> : null}
+                {currentKanji.kunyomi && currentKanji.kunyomi.length > 0 ? (
+                    <Text style={styles.smallReadingText}>Kun-yomi: {currentKanji.kunyomi.join(', ')}</Text>
+                ) : null}
+                {currentKanji.onyomi && currentKanji.onyomi.length > 0 ? (
+                    <Text style={styles.smallReadingText}>On-yomi: {currentKanji.onyomi.join(', ')}</Text>
+                ) : null}
 
-            <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                    style={[styles.button, currentKanjiIndex <= 0 && styles.buttonDisabled]}
-                    onPress={handlePreviousKanji}
-                    disabled={currentKanjiIndex <= 0}
-                >
-                    <Text style={styles.buttonText}>PREV</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.button} onPress={handleUsageList}>
-                    <Text style={styles.buttonText}>USAGE</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={[styles.button, currentKanjiIndex >= filteredKanjiList.length - 1 && styles.buttonDisabled]}
-                    onPress={handleNextKanji}
-                    disabled={currentKanjiIndex >= filteredKanjiList.length - 1}
-                >
-                    <Text style={styles.buttonText}>NEXT</Text>
-                </TouchableOpacity>
+                {(currentKanji as any).contextNotes && (currentKanji as any).contextNotes.length > 0 ? (
+                    <View style={styles.contextNotesContainer}>
+                        <Text style={styles.contextNotesTitle}>Real-World Context:</Text>
+                        {(currentKanji as any).contextNotes.map((note: string, index: number) => (
+                            <Text key={index} style={styles.contextNoteText}>• {note}</Text>
+                        ))}
+                    </View>
+                ) : null}
+            </ScrollView>
+
+            <View style={styles.footer}>
+                <View style={styles.buttonContainer}>
+                    <TouchableOpacity
+                        style={[styles.button, currentKanjiIndex <= 0 && styles.buttonDisabled]}
+                        onPress={handlePreviousKanji}
+                        disabled={currentKanjiIndex <= 0}
+                    >
+                        <Text style={styles.buttonText}>PREV</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.button, !hasMoreExamples && styles.buttonDisabled]}
+                        onPress={handleUsageList}
+                        disabled={!hasMoreExamples}
+                    >
+                        <Text style={styles.buttonText}>MORE</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.button, currentKanjiIndex >= filteredKanjiList.length - 1 && styles.buttonDisabled]}
+                        onPress={handleNextKanji}
+                        disabled={currentKanjiIndex >= filteredKanjiList.length - 1}
+                    >
+                        <Text style={styles.buttonText}>NEXT</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
-        </ScrollView>
+        </SafeAreaView>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: '#f5f5f5',
+        backgroundColor: '#0f0f0f',
+    },
+    scroll: {
+        flex: 1,
+    },
+    scrollContent: {
+        padding: 15,
+        paddingBottom: 10,
     },
     kanjiText: {
-        fontSize: 100, // Increased from 80 to 100
+        fontSize: 85, 
         fontWeight: 'bold',
         textAlign: 'center',
-        marginVertical: 20,
-        color: '#333',
+        marginVertical: 15, 
+        color: '#ffffff',
     },
     primaryReadingText: {
-        fontSize: 22, // Slightly larger than old romajiText
+        fontSize: 20, 
         fontStyle: 'italic',
-        color: '#777',
-        textAlign: 'center', // Centered
-        marginBottom: 20,
+        color: '#cccccc',
+        textAlign: 'center', 
+        marginBottom: 8, 
     },
     centeredMeaningText: {
-        fontSize: 22,
-        marginTop: 10,
-        marginBottom: 20,
-        color: '#000',
+        fontSize: 18, 
+        marginTop: 8, 
+        marginBottom: 15, 
+        color: '#ffffff',
         fontWeight: '600',
-        textAlign: 'center', // Centered
+        textAlign: 'center', 
     },
     smallReadingText: {
-        fontSize: 14, // Much smaller font
-        fontStyle: 'italic', // Italic
-        marginBottom: 2, // Reduced margin
-        color: '#555',
-        textAlign: 'center', // Center these as well for better flow
+        fontSize: 12, 
+        fontStyle: 'italic', 
+        marginBottom: 2, 
+        color: '#aaaaaa',
+        textAlign: 'center', 
     },
     detailText: {
-        fontSize: 18,
-        marginBottom: 5,
-        color: '#666',
-        textAlign: 'center', // Centered for consistency
+        fontSize: 16, 
+        marginBottom: 3, 
+        color: '#cccccc',
+        textAlign: 'center', 
     },
     errorText: {
         fontSize: 18,
-        color: 'red',
+        color: '#ff4757',
         textAlign: 'center',
         marginTop: 50,
     },
     errorDetails: {
         fontSize: 14,
-        color: '#666',
+        color: '#aaaaaa',
         textAlign: 'center',
         marginVertical: 5,
     },
     buttonContainer: {
         flexDirection: 'row',
         justifyContent: 'space-around',
-        marginTop: 30,
-        marginBottom: 50,
         width: '100%',
     },
+    footer: {
+        paddingHorizontal: 15,
+        paddingTop: 10,
+        paddingBottom: 15,
+        borderTopWidth: 1,
+        borderTopColor: '#222222',
+        backgroundColor: '#0f0f0f',
+    },
     button: {
-        backgroundColor: '#007bff',
-        paddingVertical: 12,
+        backgroundColor: '#00d4ff',
+        paddingVertical: 10,
         paddingHorizontal: 10,
         borderRadius: 8,
         elevation: 2,
         flex: 1,
         marginHorizontal: 5,
         alignItems: 'center',
+        shadowColor: '#00d4ff',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
     },
     buttonText: {
         color: '#ffffff',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
         textAlign: 'center',
     },
     buttonDisabled: {
-        backgroundColor: '#cccccc',
+        backgroundColor: '#333333',
+    },
+    contextNotesContainer: {
+        backgroundColor: '#1a1a1a',
+        borderRadius: 8,
+        padding: 10, 
+        marginVertical: 10, 
+        borderLeftWidth: 4,
+        borderLeftColor: '#00d4ff',
+    },
+    contextNotesTitle: {
+        fontSize: 14, 
+        fontWeight: 'bold',
+        color: '#ffffff',
+        marginBottom: 6, 
+    },
+    contextNoteText: {
+        fontSize: 12, 
+        color: '#cccccc',
+        marginBottom: 3, 
+        lineHeight: 16, 
     },
 });
 

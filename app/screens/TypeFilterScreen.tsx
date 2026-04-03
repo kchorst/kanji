@@ -10,30 +10,31 @@ import { kanjiList } from '../../_data/kanjiData'; // Import your kanji data
 const TypeFilterScreen: React.FC = () => {
   const router = useRouter();
 
-  // Extract and sort unique types and JLPT levels
-  const uniqueTypesAndJlptLevels = useMemo(() => {
-    const categories = new Set<string>();
+  const uniqueTypesAndJlptLevelsWithCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+
     kanjiList.forEach(kanji => {
       if (kanji.type) {
-        categories.add(kanji.type);
+        counts.set(kanji.type, (counts.get(kanji.type) ?? 0) + 1);
       }
       if (kanji.jlptLevel) {
-        categories.add(kanji.jlptLevel);
+        counts.set(kanji.jlptLevel, (counts.get(kanji.jlptLevel) ?? 0) + 1);
       }
     });
-    // Sort them for consistent display (e.g., N5, N4, N3, N1, Joyo)
-    return Array.from(categories).sort((a, b) => {
-      // Custom sort for JLPT levels and then alphabetical for others
+
+    const values = Array.from(counts.keys()).sort((a, b) => {
       const jlptOrder: { [key: string]: number } = { 'N5': 1, 'N4': 2, 'N3': 3, 'N2': 4, 'N1': 5 };
       const aJlpt = jlptOrder[a];
       const bJlpt = jlptOrder[b];
 
       if (aJlpt && bJlpt) return aJlpt - bJlpt;
-      if (aJlpt) return -1; // JLPT comes first
-      if (bJlpt) return 1;  // JLPT comes first
-      return a.localeCompare(b); // Alphabetical for non-JLPT
+      if (aJlpt) return -1;
+      if (bJlpt) return 1;
+      return a.localeCompare(b);
     });
-  }, []); // Depend on kanjiList, though it's static in this context
+
+    return values.map((value) => ({ value, count: counts.get(value) ?? 0 }));
+  }, []);
 
   const handleTypeSelect = (typeValue: string) => {
     console.log(`TypeFilterScreen: Selected type/JLPT: ${typeValue}`);
@@ -48,18 +49,19 @@ const TypeFilterScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
-          <Text style={styles.headerText}>Filter by Type or JLPT Level</Text>
+          <Text style={styles.headerText}>By Type / JLPT Level</Text>
           <View style={styles.buttonsContainer}>
-            {uniqueTypesAndJlptLevels.map((typeValue, index) => (
+            {uniqueTypesAndJlptLevelsWithCounts.map(({ value, count }, index) => (
               <TouchableOpacity
                 key={index}
                 style={styles.button}
-                onPress={() => handleTypeSelect(typeValue)}
+                onPress={() => handleTypeSelect(value)}
               >
-                <Text style={styles.buttonText}>{typeValue}</Text>
+                <Text style={styles.buttonText}>{value}</Text>
+                <Text style={styles.buttonSubText}>{count} kanji</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -72,7 +74,7 @@ const TypeFilterScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e0f7fa',
+    backgroundColor: '#000000',
     paddingTop: StatusBar.currentHeight || 0,
   },
   scrollContent: {
@@ -86,18 +88,15 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#1a1a1a',
     borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: '#333333',
   },
   headerText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#007bff',
+    color: '#ffffff',
     marginBottom: 30,
     textAlign: 'center',
   },
@@ -106,23 +105,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   button: {
-    backgroundColor: '#17a2b8',
+    backgroundColor: '#ffff00',
     paddingVertical: 15,
     paddingHorizontal: 25,
     borderRadius: 10,
     marginVertical: 8, // Slightly more space than radical buttons
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    borderWidth: 0,
   },
   buttonText: {
-    color: '#ffffff',
+    color: '#000000',
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  buttonSubText: {
+    marginTop: 4,
+    color: '#000000',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
 

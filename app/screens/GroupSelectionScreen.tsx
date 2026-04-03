@@ -12,7 +12,7 @@ const GroupSelectionScreen: React.FC = () => {
   const groups = Array.from({ length: 10 }, (_, i) => {
     const startId = (i * 20) + 1;
     const endId = (i + 1) * 20;
-    return { label: `Group ${i + 1} (${startId}-${endId})`, startId, endId };
+    return { label: `Set ${i + 1}\n(${startId}-${endId})`, startId, endId };
   });
 
   const handleGroupSelect = (group: { label: string; startId: number; endId: number }) => {
@@ -30,17 +30,19 @@ const GroupSelectionScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.header}>Select a Kanji Group</Text>
-      {groups.map((group, index) => (
-        <TouchableOpacity
-          key={index}
-          style={styles.groupButton}
-          onPress={() => handleGroupSelect(group)}
-        >
-          <Text style={styles.buttonText}>{group.label}</Text>
-        </TouchableOpacity>
-      ))}
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <Text style={styles.header}>Select a Kanji Set</Text>
+      <View style={styles.groupsContainer}>
+        {groups.map((group, index) => (
+          <TouchableOpacity
+            key={index}
+            style={styles.groupButton}
+            onPress={() => handleGroupSelect(group)}
+          >
+            <Text style={styles.buttonText}>{group.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </ScrollView>
   );
 };
@@ -49,32 +51,38 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#000000',
+  },
+  scrollContent: {
+    paddingBottom: 20,
   },
   header: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
     textAlign: 'center',
-    color: '#333',
+    color: '#ffffff',
+  },
+  groupsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   groupButton: {
-    backgroundColor: '#007bff',
+    backgroundColor: '#00ffff',
     paddingVertical: 15,
     paddingHorizontal: 20,
     borderRadius: 10,
     marginBottom: 10,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    borderWidth: 0,
+    width: '48%',
   },
   buttonText: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '600',
+    color: '#000000',
+    fontSize: 14,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });
 

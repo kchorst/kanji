@@ -21,36 +21,145 @@ const RootLayout: React.FC = () => {
         <Stack.Screen
           name="screens/SelectionMethodScreen" // Path to your screen component
           options={{
-            title: 'Browse Options',
-            headerShown: true, // Show header for this screen
+            title: 'Browse',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
           }}
         />
         <Stack.Screen
           name="screens/FieldSelectionScreen"
           options={{
-            title: 'Select Field',
-            headerShown: true,
+            title: 'Fields',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
           }}
         />
         <Stack.Screen
           name="screens/GroupSelectionScreen"
           options={{
-            title: 'Select Group',
-            headerShown: true,
+            title: 'Sets',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/RadicalFilterScreen"
+          options={{
+            title: 'By Radical',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/StrokeCountFilterScreen"
+          options={{
+            title: 'Stroke Count',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/TypeFilterScreen"
+          options={{
+            title: 'By Type / JLPT',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
           }}
         />
         <Stack.Screen
           name="screens/KanjiDisplayScreen"
           options={{
-            title: 'Kanji Details',
-            headerShown: true,
+            title: 'Kanji',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
           }}
         />
         <Stack.Screen
           name="screens/UsageListScreen"
           options={{
-            title: 'Usage Examples',
-            headerShown: true,
+            title: 'Examples',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/SurvivalModeScreen"
+          options={{
+            title: 'Common Kanji',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/DailyTermsCategoryScreen"
+          options={{
+            title: 'Daily Terms',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
+          }}
+        />
+        <Stack.Screen
+          name="screens/DailyTermsListScreen"
+          options={{
+            title: 'Daily Terms',
+            headerStyle: {
+              backgroundColor: '#1a1a1a',
+            },
+            headerTintColor: '#ffffff',
+            headerTitleStyle: {
+              fontWeight: 'bold',
+            },
           }}
         />
       </Stack>
